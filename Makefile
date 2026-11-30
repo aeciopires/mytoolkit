@@ -18,9 +18,28 @@ REQUIRED_TOOLS := go git docker helm kubectl kind golangci-lint helm-docs
 
 .DEFAULT_GOAL := help
 
+##@ General
+
+# Self-documented help. To show a new target in the help, add a comment
+# starting with "##" on the line of the target ("target: ## Description").
+# "##@ Name" starts a new section. Variables that can be overridden from the
+# command line are documented with a "## Description" line just above the
+# "VAR ?= value" line (a comment on the same line would add spaces to the
+# value). Plain explanations use a single "#".
 .PHONY: help
 help: ## Show this help
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
+	@awk 'BEGIN { FS = ":.*## " } \
+		/^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5); next } \
+		/^[a-zA-Z0-9_.-]+:.*## / { printf "  \033[36m%-21s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk '/^## / { desc = substr($$0, 4); next } \
+		/^[A-Z_][A-Z0-9_]* *[?]=/ && desc != "" { n = split($$0, kv, / *[?]= */); def = (n > 1 && kv[2] != "") ? kv[2] : "empty"; \
+			if (def ~ /[$$][(](shell|if) /) def = "computed, see the Makefile"; \
+			if (!found++) printf "\n\033[1mVariables (override with make TARGET VAR=value)\033[0m\n"; \
+			printf "  \033[36m%-21s\033[0m %s (default: %s)\n", kv[1], desc, def } \
+		{ desc = "" }' $(MAKEFILE_LIST)
+	@printf "\nUsage: make \033[36mTARGET\033[0m [VAR=value]\n"
+
+##@ Build and run locally
 
 .PHONY: build
 build: ## Build the mytoolkit binary into bin/ (version from ./VERSION)
@@ -38,6 +57,8 @@ mcp-run: ## Run the MCP server locally over stdio (go run)
 .PHONY: mcp-run-http
 mcp-run-http: ## Run the MCP server locally over streamable HTTP on :8081
 	cd $(SRC) && go run ./cmd/mytoolkit mcp --transport http --port 8081
+
+##@ Quality
 
 .PHONY: test
 test: ## Run unit tests
@@ -92,6 +113,8 @@ check-tools: ## Verify required development/runtime tools are installed
 deps-check: ## Verify the Go module graph is tidy (go.mod/go.sum hygiene)
 	cd $(SRC) && go mod verify && go mod tidy -diff
 
+##@ Docker and Compose
+
 .PHONY: docker-build
 docker-build: ## Build a local single-platform Docker image (version from ./VERSION)
 	docker build --build-arg VERSION=$(VERSION) -t $(IMAGE):$(TAG) -t $(IMAGE):latest .
@@ -121,6 +144,8 @@ compose-up: ## Start the app + observability stack (Prometheus, Loki, Tempo, Jae
 compose-down: ## Stop the docker compose stack (keeps the data volumes; add -v by hand to wipe them)
 	docker compose --profile mcp down
 
+##@ Helm chart
+
 .PHONY: helm-check-version
 helm-check-version: ## Fail unless the helm on PATH is Helm 4 (Helm 3 is not supported)
 	@helm version --short 2>/dev/null | grep -q '^v4\.' || { \
@@ -144,9 +169,13 @@ helm-set-appversion: ## Sync $(CHART_DIR)/Chart.yaml's appVersion with the root 
 helm-docs: helm-set-appversion ## Sync Chart.yaml's appVersion with VERSION, then regenerate helm/mytoolkit/README.md from README.md.gotmpl + values.yaml comments
 	helm-docs --chart-search-root=helm
 
+##@ API docs
+
 .PHONY: swagger-gen
 swagger-gen: ## Regenerate $(SRC)/docs (Swagger/OpenAPI spec) from @-annotations — run after touching any @Router/@Summary/etc. comment
 	cd $(SRC) && go run github.com/swaggo/swag/cmd/swag@v1.16.6 init -g cmd/mytoolkit/main.go -o docs --parseDependency --parseInternal
+
+##@ kind cluster
 
 .PHONY: kind-load
 kind-load: ## Load the local Docker image into the kind-multinodes cluster
@@ -165,6 +194,8 @@ helm-uninstall: helm-check-version ## helm uninstall from $(KUBE_CONTEXT) / name
 .PHONY: helm-test
 helm-test: helm-check-version ## Run helm test (hits /healthz) against the installed release
 	helm test $(APP_NAME) --namespace $(NAMESPACE) --kube-context $(KUBE_CONTEXT)
+
+##@ Cleanup
 
 .PHONY: clean
 clean: ## Remove build artifacts
