@@ -101,6 +101,9 @@ Run `make help` for the full, self-documenting list. Most targets `cd` into `app
 | Target | Description |
 |---|---|
 | `help` | Show the help listing (default goal). |
+| `version` | Print the app version (`VERSION` file). |
+| `set-version` | Write `NEW_VERSION` in `VERSION`, the chart `appVersion` and the sample logs of the docs (`make set-version NEW_VERSION=X.Y.Z`). |
+| `check-version` | Check that the chart `appVersion`, the empty `image.tag`, `CHANGELOG.md` and the docs match the `VERSION` file. |
 | `build` | Build the mytoolkit binary into `bin/` (version from `./VERSION`). |
 | `run` | Run the web server locally (`go run`). |
 | `test` | Run unit tests. |
@@ -117,8 +120,9 @@ Run `make help` for the full, self-documenting list. Most targets `cd` into `app
 | `docker-push` | Prompt for Docker Hub credentials and push a multi-arch (amd64+arm64) image tagged with `$(VERSION)`. |
 | `compose-up` | Start the app via `docker compose`. |
 | `compose-down` | Stop the app started via `docker compose`. |
-| `helm-lint` | Lint the Helm chart. |
+| `helm-lint` | Check the app version, then lint the Helm chart. |
 | `helm-template` | Render the Helm chart locally. |
+| `helm-check-image` | Render the Helm chart and check that the image tag is the `VERSION` file's version. |
 | `helm-set-appversion` | Sync `helm/mytoolkit/Chart.yaml`'s `appVersion` with the root `VERSION` file. |
 | `helm-docs` | Sync `appVersion` with `VERSION` (runs `helm-set-appversion` first), then regenerate `helm/mytoolkit/README.md` from `README.md.gotmpl` + `values.yaml` comments. |
 | `kind-load` | Load the local Docker image into the `kind-multinodes` cluster. |

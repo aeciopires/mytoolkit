@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Go 1.27.4 -> 1.27.5 (`mise.toml`, `app/go.mod` and the `golang:1.27.5-alpine` builder image) and the Go modules (`golang-jwt/jwt/v5` 5.4.0, `go-openapi` packages, OpenTelemetry 1.48.0, among others).
 - Observability stack: Grafana 13.4.0, Loki 3.7.11, Tempo 3.1.2 and Alloy v1.22.1.
 - Tools in `mise.toml`: Helm 4.3.3, kubectl 1.37.4, golangci-lint 2.16.0 and helm-docs 1.15.1.
+- Release process (no new image: the app itself did not change): new `scripts/version.sh` validates the `VERSION` file (a missing or invalid file now stops `make`) and adds `make version`, `make set-version NEW_VERSION=X.Y.Z`, `make check-version` and `make helm-check-image`. `make helm-lint` fails if the chart `appVersion`, the empty `image.tag`, this changelog or the sample logs of the docs disagree with `VERSION`.
 
 ## [1.2.0] - 2026-11-16
 

@@ -95,7 +95,7 @@ Reference:
 
 ## Versioning
 
-The repo-root [`VERSION`](VERSION) file is the single source of truth for the application version — it's read by both `make build` (embedded into the Go binary, shown by `mytoolkit --version`/`-v`) and `make docker-build`/`docker-buildx`/`docker-push` (used as the image tag). If your change warrants a version bump, update `VERSION` and add an entry to `CHANGELOG.md` in the same PR.
+The repo-root [`VERSION`](VERSION) file is the single source of truth for the application version — it's read by both `make build` (embedded into the Go binary, shown by `mytoolkit --version`/`-v`) and `make docker-build`/`docker-buildx`/`docker-push` (used as the image tag). If your change warrants a version bump, run `make set-version NEW_VERSION=X.Y.Z` (it validates the version and also updates the chart `appVersion` and the sample logs of the docs) and add the `## [X.Y.Z]` entry to `CHANGELOG.md` in the same PR. `make check-version` (also run by `make helm-lint` and `make helm-check-image`) fails if the chart `appVersion`, the empty `image.tag`, `CHANGELOG.md` or the docs disagree with `VERSION`.
 
 ## Publishing a Docker image
 
