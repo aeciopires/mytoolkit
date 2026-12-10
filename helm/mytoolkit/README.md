@@ -8,7 +8,7 @@ A suite of developer utilities exposed as a web app, REST API, and CLI.
 
 ## Maintainers
 
-| Name | Email | Url |
+| Name | Email | URL |
 | ---- | ------ | --- |
 | Aecio dos Santos Pires |  | <https://aeciopires.com/> |
 

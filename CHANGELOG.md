@@ -1,16 +1,18 @@
 <!-- TOC -->
 
 - [Changelog](#changelog)
+  - [Unreleased](#unreleased)
+    - [Changed](#changed)
   - [\[1.2.0\] - 2026-11-16](#120---2026-11-16)
     - [Added](#added)
-    - [Changed](#changed)
+    - [Changed](#changed-1)
     - [Fixed](#fixed)
   - [\[1.1.0\] - 2026-07-20](#110---2026-07-20)
     - [Added](#added-1)
-    - [Changed](#changed-1)
+    - [Changed](#changed-2)
   - [\[1.0.0\] - 2026-07-10](#100---2026-07-10)
     - [Added](#added-2)
-    - [Changed](#changed-2)
+    - [Changed](#changed-3)
     - [Fixed](#fixed-1)
 
 <!-- TOC -->
@@ -21,6 +23,14 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Changed
+
+- Go 1.27.4 -> 1.27.5 (`mise.toml`, `app/go.mod` and the `golang:1.27.5-alpine` builder image) and the Go modules (`golang-jwt/jwt/v5` 5.4.0, `go-openapi` packages, OpenTelemetry 1.48.0, among others).
+- Observability stack: Grafana 13.4.0, Loki 3.7.11, Tempo 3.1.2 and Alloy v1.22.1.
+- Tools in `mise.toml`: Helm 4.3.3, kubectl 1.37.4, golangci-lint 2.16.0 and helm-docs 1.15.1.
 
 ## [1.2.0] - 2026-11-16
 
