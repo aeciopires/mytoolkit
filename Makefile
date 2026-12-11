@@ -1,7 +1,12 @@
 SHELL          := /bin/bash
 
 APP_NAME       := mytoolkit
-VERSION        := $(shell cat VERSION)
+# Single source of truth: the VERSION file ("make set-version NEW_VERSION=X.Y.Z" changes it).
+# scripts/version.sh validates it (X.Y.Z): a missing or invalid file stops make.
+VERSION        := $(shell scripts/version.sh get)
+ifeq ($(strip $(VERSION)),)
+$(error Invalid or missing VERSION file. See scripts/version.sh)
+endif
 IMAGE          := $(APP_NAME)
 TAG            := $(VERSION)
 PLATFORMS      := linux/amd64,linux/arm64
@@ -38,6 +43,24 @@ help: ## Show this help
 			printf "  \033[36m%-21s\033[0m %s (default: %s)\n", kv[1], desc, def } \
 		{ desc = "" }' $(MAKEFILE_LIST)
 	@printf "\nUsage: make \033[36mTARGET\033[0m [VAR=value]\n"
+
+##@ Version (single source of truth: the VERSION file)
+
+.PHONY: version
+version: ## Print the app version (VERSION file)
+	@echo $(VERSION)
+
+## New app version for set-version (X.Y.Z, without the "v" prefix)
+NEW_VERSION ?=
+
+.PHONY: set-version
+set-version: ## Write NEW_VERSION in VERSION, the chart appVersion and the sample logs of the docs
+	@test -n "$(NEW_VERSION)" || { echo "[ERROR] Usage: make set-version NEW_VERSION=X.Y.Z"; exit 1; }
+	@scripts/version.sh set $(NEW_VERSION)
+
+.PHONY: check-version
+check-version: ## Check that the chart appVersion, image.tag, CHANGELOG.md and the docs match the VERSION file
+	@scripts/version.sh check
 
 ##@ Build and run locally
 
@@ -153,12 +176,21 @@ helm-check-version: ## Fail unless the helm on PATH is Helm 4 (Helm 3 is not sup
 		exit 1; }
 
 .PHONY: helm-lint
-helm-lint: helm-check-version ## Lint the Helm chart
+helm-lint: helm-check-version check-version ## Check the app version, then lint the Helm chart
 	helm lint helm/$(APP_NAME)
 
 .PHONY: helm-template
 helm-template: helm-check-version ## Render the Helm chart locally
 	helm template $(APP_NAME) helm/$(APP_NAME) --set ingress.enabled=true --set autoscaling.enabled=true
+
+# The rendered image must be "<repository>:<VERSION>" (image.tag defaults to appVersion).
+.PHONY: helm-check-image
+helm-check-image: helm-check-version check-version ## Render the Helm chart and check that the image tag is the VERSION file's version
+	@image="$$(helm template $(APP_NAME) $(CHART_DIR) | awk '$$1 == "image:" { gsub(/"/, "", $$2); print $$2; exit }')"; \
+	if [ "$$image" != "$(IMAGE):$(VERSION)" ]; then \
+	  echo "[ERROR] rendered image is '$$image', expected '$(IMAGE):$(VERSION)'"; exit 1; \
+	fi; \
+	echo "[OK] rendered image: $$image"
 
 .PHONY: helm-set-appversion
 helm-set-appversion: ## Sync $(CHART_DIR)/Chart.yaml's appVersion with the root VERSION file

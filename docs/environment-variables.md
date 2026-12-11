@@ -47,7 +47,7 @@ An incoming W3C `traceparent` header (REST, MCP over HTTP) or `params._meta.trac
 `serve` and `mcp` write **one JSON object per line to stderr** (never stdout — stdout carries CLI tool output and the MCP stdio JSON-RPC stream). Every line has `level`, `service`, `version`, `time` (RFC 3339, nanoseconds) and `message`; request lines add `tool`, `request_id`, `method`, `path`, `status`, `duration_ms` and, with tracing on, `trace_id`/`span_id`:
 
 ```json
-{"level":"info","service":"mytoolkit","version":"1.2.0","request_id":"notebook/SMrz38YmWa-000001","tool":"base64","trace_id":"235fb3b24ca4bf832ef77b7d3906a19b","span_id":"9a8602dfa5fbe64a","method":"POST","path":"/api/v1/tools/base64","status":200,"duration_ms":0.187,"time":"2026-11-16T06:54:17.790699083-03:00","message":"request completed"}
+{"level":"info","service":"mytoolkit","version":"1.2.1","request_id":"notebook/SMrz38YmWa-000001","tool":"base64","trace_id":"235fb3b24ca4bf832ef77b7d3906a19b","span_id":"9a8602dfa5fbe64a","method":"POST","path":"/api/v1/tools/base64","status":200,"duration_ms":0.187,"time":"2026-11-16T06:54:17.790699083-03:00","message":"request completed"}
 ```
 
 Standard-library `log`, `log/slog` and OpenTelemetry SDK messages are routed into the same JSON format (with a `logger` field), and a fatal server error (e.g. port already in use) is logged as a JSON `error` line too. One-shot CLI tool commands keep their human-readable `Error: ...` message.

@@ -248,7 +248,7 @@ $ curl -s 'http://localhost:9090/api/v1/query?query=mytoolkit_mcp_tool_calls_tot
 - **Logs**: one JSON line per JSON-RPC request on stderr (`info` for `tools/call`, `warn` for errors, `debug` for the rest), carrying the trace context when there is one. Real output of a `tools/call` sent with `traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01`:
 
   ```json
-  {"level":"info","service":"mytoolkit-mcp","version":"1.2.0","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736","span_id":"00f067aa0ba902b7","tool":"base64","method":"tools/call","status":"success","duration_ms":0.168,"time":"2026-11-16T06:57:31.583668197-03:00","message":"mcp request completed"}
+  {"level":"info","service":"mytoolkit-mcp","version":"1.2.1","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736","span_id":"00f067aa0ba902b7","tool":"base64","method":"tools/call","status":"success","duration_ms":0.168,"time":"2026-11-16T06:57:31.583668197-03:00","message":"mcp request completed"}
   ```
 
   (With tracing export off, the IDs are the caller's — the context is still propagated.) Over stdio this goes to stderr only, never stdout, so the JSON-RPC stream stays clean. The "MyToolkit — Logs" Grafana dashboard filters these by `service="mytoolkit-mcp"` and `tool`.

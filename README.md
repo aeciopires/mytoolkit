@@ -79,7 +79,7 @@ Every page shares the same navigation shell:
 
 | Tool | Purpose |
 |---|---|
-| [Go](https://go.dev/dl/) >= 1.27.4 | Build, run, and test the application (`app/go.mod` pins `go 1.27.4`). |
+| [Go](https://go.dev/dl/) >= 1.27.5 | Build, run, and test the application (`app/go.mod` pins `go 1.27.5`). |
 | [Git](https://git-scm.com/) | Clone the repository and version control. |
 | [Docker](https://docs.docker.com/get-docker/) (with the Compose plugin, `docker compose`) | Build/run container images and the local Prometheus + Grafana stack. |
 | [Helm](https://helm.sh/) v4 (Helm 3 is not supported) | Lint, template, and install the Kubernetes chart in [`helm/mytoolkit`](helm/mytoolkit). `make check-tools` and every `helm-*` target fail fast on a non-v4 `helm`. |
@@ -101,6 +101,9 @@ Run `make help` for the full, self-documenting list. Most targets `cd` into `app
 | Target | Description |
 |---|---|
 | `help` | Show the help listing (default goal). |
+| `version` | Print the app version (`VERSION` file). |
+| `set-version` | Write `NEW_VERSION` in `VERSION`, the chart `appVersion` and the sample logs of the docs (`make set-version NEW_VERSION=X.Y.Z`). |
+| `check-version` | Check that the chart `appVersion`, the empty `image.tag`, `CHANGELOG.md` and the docs match the `VERSION` file. |
 | `build` | Build the mytoolkit binary into `bin/` (version from `./VERSION`). |
 | `run` | Run the web server locally (`go run`). |
 | `test` | Run unit tests. |
@@ -117,8 +120,9 @@ Run `make help` for the full, self-documenting list. Most targets `cd` into `app
 | `docker-push` | Prompt for Docker Hub credentials and push a multi-arch (amd64+arm64) image tagged with `$(VERSION)`. |
 | `compose-up` | Start the app via `docker compose`. |
 | `compose-down` | Stop the app started via `docker compose`. |
-| `helm-lint` | Lint the Helm chart. |
+| `helm-lint` | Check the app version, then lint the Helm chart. |
 | `helm-template` | Render the Helm chart locally. |
+| `helm-check-image` | Render the Helm chart and check that the image tag is the `VERSION` file's version. |
 | `helm-set-appversion` | Sync `helm/mytoolkit/Chart.yaml`'s `appVersion` with the root `VERSION` file. |
 | `helm-docs` | Sync `appVersion` with `VERSION` (runs `helm-set-appversion` first), then regenerate `helm/mytoolkit/README.md` from `README.md.gotmpl` + `values.yaml` comments. |
 | `kind-load` | Load the local Docker image into the `kind-multinodes` cluster. |
@@ -209,12 +213,12 @@ flowchart LR
 
 | Component | Version | URL | Role |
 |---|---|---|---|
-| [Grafana](https://grafana.com/oss/grafana/) | 13.3.1 | <http://localhost:3000> (`admin`/`admin`) | Dashboards; data sources Prometheus, Loki, Tempo and Jaeger, cross-linked |
+| [Grafana](https://grafana.com/oss/grafana/) | 13.4.0 | <http://localhost:3000> (`admin`/`admin`) | Dashboards; data sources Prometheus, Loki, Tempo and Jaeger, cross-linked |
 | [Prometheus](https://prometheus.io/) | 3.16.0 | <http://localhost:9090> | Scrapes `/metrics`, stores exemplars, receives Tempo's span metrics |
-| [Loki](https://grafana.com/oss/loki/) | 3.7.10 | API on <http://localhost:3100> | Log storage |
-| [Tempo](https://grafana.com/oss/tempo/) | 3.1.1 | API on <http://localhost:3200> | Trace storage + metrics generator (RED metrics, service graph) |
+| [Loki](https://grafana.com/oss/loki/) | 3.7.11 | API on <http://localhost:3100> | Log storage |
+| [Tempo](https://grafana.com/oss/tempo/) | 3.1.2 | API on <http://localhost:3200> | Trace storage + metrics generator (RED metrics, service graph) |
 | [Jaeger](https://www.jaegertracing.io/) | 2.23.0 | <http://localhost:16686> | Second trace backend and UI (same spans as Tempo) |
-| [Grafana Alloy](https://grafana.com/oss/alloy-opentelemetry-collector/) | 1.22.0 | <http://localhost:12345> | Collector: Docker logs → Loki, OTLP traces (`:4317`/`:4318`) → Tempo + Jaeger |
+| [Grafana Alloy](https://grafana.com/oss/alloy-opentelemetry-collector/) | 1.22.1 | <http://localhost:12345> | Collector: Docker logs → Loki, OTLP traces (`:4317`/`:4318`) → Tempo + Jaeger |
 
 **How MyToolkit feeds it**
 
@@ -352,7 +356,7 @@ Every example in `docs/api/<tool>.md` and `docs/cli/<tool>.md` is verified again
 
 | Layer | Technology |
 |---|---|
-| Language & runtime | [Go](https://go.dev/) 1.27.4 |
+| Language & runtime | [Go](https://go.dev/) 1.27.5 |
 | HTTP router | [go-chi/chi](https://github.com/go-chi/chi) v5 |
 | CLI framework | [spf13/cobra](https://github.com/spf13/cobra) + [spf13/pflag](https://github.com/spf13/pflag) |
 | Structured logging | [rs/zerolog](https://github.com/rs/zerolog) (JSON to stderr; stdlib `log`/`slog`/OTel SDK messages routed into the same JSON) |

@@ -89,7 +89,7 @@ services:
 
   # Collection agent: Docker container logs -> Loki, OTLP traces -> Tempo + Jaeger.
   alloy:
-    image: grafana/alloy:v1.22.0
+    image: grafana/alloy:v1.22.1
     container_name: alloy
     command:
       - run
@@ -117,7 +117,7 @@ services:
       - mynet
 
   loki:
-    image: grafana/loki:3.7.10
+    image: grafana/loki:3.7.11
     container_name: loki
     command: ["-config.file=/etc/loki/loki.yaml", "-log.format=json"]
     volumes:
@@ -130,7 +130,7 @@ services:
       - mynet
 
   tempo:
-    image: grafana/tempo:3.1.1
+    image: grafana/tempo:3.1.2
     container_name: tempo
     command: ["-target=all", "-config.file=/etc/tempo/tempo.yaml"]
     # The image runs as uid 10001; the named volume must be writable by it.
@@ -179,7 +179,7 @@ services:
       - mynet
 
   grafana:
-    image: grafana/grafana:13.3.1
+    image: grafana/grafana:13.4.0
     container_name: grafana
     ports:
       - "3000:3000"
